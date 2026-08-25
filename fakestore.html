@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fake Store</title>
+</head>
+
+<body>
+
+    <h1>🛒 FAKE STORE</h1>
+
+    <div>
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search product"
+        >
+
+        <button id="searchBtn">
+            Search
+        </button>
+    </div>
+
+    <br>
+
+
+    <div id="categoryButtons">
+        <button data-category="all">All</button>
+    </div>
+
+    <br>
+
+    <div>
+        <button id="lowHigh">
+            Low → High
+        </button>
+
+        <button id="highLow">
+            High → Low
+        </button>
+    </div>
+
+    <br>
+
+    <h2 id="productCount">
+        Total Products: 0
+    </h2>
+
+    <div class="apicard"></div>
+
+
+    <script>
+
+        // API
+
+        const apiURL = "https://fakestoreapi.com/products";
+
+        let jsData = [];
+
+
+        const apicard =
+            document.querySelector(".apicard");
+
+        const productCount =
+            document.getElementById("productCount");
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        const searchBtn =
+            document.getElementById("searchBtn");
+
+        const categoryButtons =
+            document.getElementById("categoryButtons");
+
+        const lowHigh =
+            document.getElementById("lowHigh");
+
+        const highLow =
+            document.getElementById("highLow");
+
+
+        fetch(apiURL)
+
+            .then(function(response) {
+
+                return response.json();
+
+            })
+
+            .then(function(data) {
+
+                jsData = data;
+
+
+                productCount.innerText =
+                    "Total Products: " + jsData.length;
+
+
+                displayProducts(jsData);
+
+
+                createCategoryButtons(jsData);
+
+            });
+
+
+        function displayProducts(products) {
+
+            apicard.innerHTML = "";
+
+            productCount.innerText =
+                "Total Products: " + products.length;
+
+
+            products.forEach(function(c) {
+
+                const card =
+                    document.createElement("div");
+
+                const image =
+                    document.createElement("img");
+
+                const title =
+                    document.createElement("h2");
+
+                const category =
+                    document.createElement("p");
+
+                const price =
+                    document.createElement("p");
+
+                const description =
+                    document.createElement("p");
+
+                const viewButton =
+                    document.createElement("button");
+
+
+
+                image.src = c.image;
+                image.width = 200;
+
+                title.innerText = c.title;
+
+                category.innerText =
+                    "Category: " + c.category;
+
+                price.innerText =
+                    "Price: $" + c.price;
+
+                description.innerText =
+                    "Description: " + c.description;
+
+                viewButton.innerText =
+                    "View Product";
+
+
+                viewButton.addEventListener(
+                    "click",
+                    function() {
+
+                        alert(
+                            "Product: " +
+                            c.title +
+                            "\nPrice: $" +
+                            c.price
+                        );
+
+                    }
+                );
+
+
+
+                card.appendChild(image);
+
+                card.appendChild(title);
+
+                card.appendChild(category);
+
+                card.appendChild(price);
+
+                card.appendChild(description);
+
+                card.appendChild(viewButton);
+
+
+
+                apicard.appendChild(card);
+
+            });
+
+        }
+
+        // TASK 2
+        // SHOW ONLY FIRST 5 PRODUCTS
+
+        function showFirstFive() {
+
+            let firstFive =
+                jsData.slice(0, 5);
+
+            displayProducts(firstFive);
+
+        }
+
+        // TASK 3
+        // PRICE FILTER
+        // PRICE > $50
+
+        function showPriceAbove50() {
+
+            let expensiveProducts =
+                jsData.filter(function(c) {
+
+                    return c.price > 50;
+
+                });
+
+            displayProducts(expensiveProducts);
+
+        }
+
+        // TASK 4
+        // CATEGORY FILTER
+        // MEN'S CLOTHING
+
+        function showMensClothing() {
+
+            let menProducts =
+                jsData.filter(function(c) {
+
+                    return c.category === "men's clothing";
+
+                });
+
+            displayProducts(menProducts);
+
+        }
+
+
+        // TASK 6
+        // SEARCH PRODUCT
+
+        searchBtn.addEventListener(
+            "click",
+            function() {
+
+                let searchValue =
+                    searchInput.value
+                    .toLowerCase()
+                    .trim();
+
+
+                let searchResults =
+                    jsData.filter(function(c) {
+
+                        return c.title
+                            .toLowerCase()
+                            .includes(searchValue);
+
+                    });
+
+
+                displayProducts(searchResults);
+
+            }
+        );
+
+
+        // TASK 7
+        // SORT LOW → HIGH
+
+        lowHigh.addEventListener(
+            "click",
+            function() {
+
+                let sortedProducts =
+                    [...jsData].sort(
+                        function(a, b) {
+
+                            return a.price - b.price;
+
+                        }
+                    );
+
+
+                displayProducts(sortedProducts);
+
+            }
+        );
+
+
+        // TASK 7
+        // SORT HIGH → LOW
+
+        highLow.addEventListener(
+            "click",
+            function() {
+
+                let sortedProducts =
+                    [...jsData].sort(
+                        function(a, b) {
+
+                            return b.price - a.price;
+
+                        }
+                    );
+
+
+                displayProducts(sortedProducts);
+
+            }
+        );
+
+
+        // TASK 8
+        // DYNAMIC CATEGORY BUTTONS
+
+        function createCategoryButtons(products) {
+
+            let categories = [];
+
+
+            // forEach()
+            products.forEach(function(c) {
+
+                if (!categories.includes(c.category)) {
+
+                    categories.push(c.category);
+
+                }
+
+            });
+
+
+            // Create buttons dynamically
+
+            categories.forEach(function(category) {
+
+                const button =
+                    document.createElement("button");
+
+
+                button.innerText =
+                    category;
+
+
+                button.addEventListener(
+                    "click",
+                    function() {
+
+                        let filteredProducts =
+                            jsData.filter(function(c) {
+
+                                return c.category === category;
+
+                            });
+
+
+                        displayProducts(
+                            filteredProducts
+                        );
+
+                    }
+                );
+
+
+                categoryButtons.appendChild(button);
+
+            });
+
+        }
+
+
+        // ALL CATEGORY BUTTON
+
+        const allButton =
+            document.querySelector(
+                '[data-category="all"]'
+            );
+
+
+        allButton.addEventListener(
+            "click",
+            function() {
+
+                displayProducts(jsData);
+
+            }
+        );
+
+
+    </script>
+
+</body>
+
+</html>
